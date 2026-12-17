@@ -7,6 +7,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PathVariable;
+import com.example.restaurant.dto.CategoryRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -23,6 +29,16 @@ public class CategoryController {
     public CategoryResponse getCategoryById(@PathVariable Long id) {
         return categoryService.getCategoryById(id);
     }
+
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public CategoryResponse createCategory(
+            @Valid @RequestBody CategoryRequest request) {
+
+        return categoryService.createCategory(request);
+    }
+
 
     @GetMapping
     public List<CategoryResponse> getAllCategories() {
