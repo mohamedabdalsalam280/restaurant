@@ -20,6 +20,18 @@ public class GlobalExceptionHandler {
         return exception.getMessage();
     }
 
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<Map<String, Object>> handleConflict(
+            ConflictException exception) {
+
+        return buildErrorResponse(
+                HttpStatus.CONFLICT,
+                "Conflict",
+                exception.getMessage()
+        );
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidationErrors(
             MethodArgumentNotValidException exception) {
@@ -38,6 +50,11 @@ public class GlobalExceptionHandler {
                 "Validation Failed",
                 errors
         );
+    }
+    @ExceptionHandler(MenuItemNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleMenuItemNotFound(MenuItemNotFoundException exception) {
+        return exception.getMessage();
     }
 
     private ResponseEntity<Map<String, Object>> buildErrorResponse(
