@@ -1,78 +1,100 @@
 
 package com.example.restaurant.exception;
 
+import com.example.restaurant.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import com.example.restaurant.exception.OrderNotFoundException;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private ResponseEntity<ErrorResponse> buildErrorResponse(
+            HttpStatus status,
+            String error,
+            String message,
+            Map<String, String> fieldErrors
+    ) {
+        ErrorResponse response = new ErrorResponse(
+                status.value(),
+                error,
+                message,
+                fieldErrors,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(response, status);
+    }
+
     @ExceptionHandler(CategoryNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public String handleCategoryNotFound(CategoryNotFoundException exception) {
-        return exception.getMessage();
+    public ResponseEntity<ErrorResponse> handleCategoryNotFound(
+            CategoryNotFoundException exception
+    ) {
+        return buildErrorResponse(
+                HttpStatus.NOT_FOUND,
+                "Not Found",
+                exception.getMessage(),
+                null
+        );
+    }
+
+    @ExceptionHandler(MenuItemNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleMenuItemNotFound(
+            MenuItemNotFoundException exception
+    ) {
+        return buildErrorResponse(
+                HttpStatus.NOT_FOUND,
+                "Not Found",
+                exception.getMessage(),
+                null
+        );
     }
 
     @ExceptionHandler(OrderNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public String handleOrderNotFound(OrderNotFoundException exception) {
-        return exception.getMessage();
+    public ResponseEntity<ErrorResponse> handleOrderNotFound(
+            OrderNotFoundException exception
+    ) {
+        return buildErrorResponse(
+                HttpStatus.NOT_FOUND,
+                "Not Found",
+                exception.getMessage(),
+                null
+        );
     }
 
     @ExceptionHandler(ConflictException.class)
-    public ResponseEntity<Map<String, Object>> handleConflict(
-            ConflictException exception) {
-
+    public ResponseEntity<ErrorResponse> handleConflict(
+            ConflictException exception
+    ) {
         return buildErrorResponse(
                 HttpStatus.CONFLICT,
                 "Conflict",
-                exception.getMessage()
+                exception.getMessage(),
+                null
         );
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidationErrors(
-            MethodArgumentNotValidException exception) {
+    public ResponseEntity<ErrorResponse> handleValidationException(
+            MethodArgumentNotValidException exception
+    ) {
+        Map<String, String> errors = new HashMap<>();
 
-        Map<String, String> errors = exception.getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .collect(Collectors.toMap(
-                        error -> error.getField(),
-                        error -> error.getDefaultMessage(),
-                        (first, second) -> first
-                ));
+        exception.getBindingResult().getFieldErrors().forEach(error ->
+                errors.put(error.getField(), error.getDefaultMessage())
+        );
 
         return buildErrorResponse(
                 HttpStatus.BAD_REQUEST,
                 "Validation Failed",
+                "Invalid input data",
                 errors
         );
-    }
-    @ExceptionHandler(MenuItemNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public String handleMenuItemNotFound(MenuItemNotFoundException exception) {
-        return exception.getMessage();
-    }
-
-    private ResponseEntity<Map<String, Object>> buildErrorResponse(
-            HttpStatus status,
-            String error,
-            Object details) {
-
-        Map<String, Object> response = Map.of(
-                "status", status.value(),
-                "error", error,
-                "messages", details
-        );
-
-        return ResponseEntity.status(status).body(response);
     }
 }
