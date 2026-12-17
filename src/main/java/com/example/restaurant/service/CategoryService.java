@@ -1,7 +1,9 @@
 
 package com.example.restaurant.service;
 
+import com.example.restaurant.dto.CategoryResponse;
 import com.example.restaurant.entity.Category;
+import com.example.restaurant.mapper.CategoryMapper;
 import com.example.restaurant.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
 
@@ -16,7 +18,12 @@ public class CategoryService {
         this.categoryRepository = categoryRepository;
     }
 
-    public List<Category> getAllCategories() {
-        return categoryRepository.findAll();
+    public List<CategoryResponse> getAllCategories() {
+
+        List<Category> categories = categoryRepository.findAll();
+
+        return categories.stream()
+                .map(CategoryMapper::toResponse)
+                .toList();
     }
 }
