@@ -6,6 +6,7 @@ import com.example.restaurant.entity.Category;
 import com.example.restaurant.mapper.CategoryMapper;
 import com.example.restaurant.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
+import com.example.restaurant.exception.CategoryNotFoundException;
 
 import java.util.List;
 
@@ -17,7 +18,13 @@ public class CategoryService {
     public CategoryService(CategoryRepository categoryRepository) {
         this.categoryRepository = categoryRepository;
     }
+    public CategoryResponse getCategoryById(Long id) {
 
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new CategoryNotFoundException(id));
+
+        return CategoryMapper.toResponse(category);
+    }
     public List<CategoryResponse> getAllCategories() {
 
         List<Category> categories = categoryRepository.findAll();
